@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>VK Авторизация</title>
+</head>
+<body>
+  <button id="loginBtn">Войти через VK</button>
+
+  <script>
+    const client_id = ''; // ID твоего приложения VK!!!
+    const redirect_uri = window.location.origin + window.location.pathname; // текущий URL страницы
+    const scope = 'photos'; // права доступа (фото)
+    const display = 'popup'; // тип окна авторизации
+    const response_type = 'token'; // получить токен сразу
+    const v = '5.131'; // версия API VK
+
+    document.getElementById('loginBtn').onclick = () => {
+      const authUrl = `https://oauth.vk.com/authorize?client_id=${client_id}&display=${display}&redirect_uri=${encodeURIComponent(redirect_uri)}&scope=${scope}&response_type=${response_type}&v=${v}`;
+
+      // Открываем окно авторизации
+      const width = 600;
+      const height = 400;
+      const left = (screen.width - width) / 2;
+      const top = (screen.height - height) / 2;
+
+      const vkWindow = window.open(authUrl, 'vk_auth', `width=${width},height=${height},top=${top},left=${left}`);
+
+      // Проверяем URL окна на наличие токена
+      const timer = setInterval(() => {
+        try {
+          if (!vkWindow || vkWindow.closed) {
+            clearInterval(timer);
+            alert('Окно авторизации закрыто без входа');
+            return;
+          }
+
+          // Проверяем, содержит ли URL access_token
+          const url = vkWindow.location.href;
+
+          if (url.indexOf('#access_token=') !== -1) {
+            clearInterval(timer);
+
+            const hash = vkWindow.location.hash.substring(1);
+            const params = new URLSearchParams(hash);
+            const accessToken = params.get('access_token');
+            const userId = params.get('user_id');
+
+            vkWindow.close();
+
+            alert(`Токен: ${accessToken}\nUser ID: ${userId}`);
+            console.log('Access Token:', accessToken);
+            console.log('User ID:', userId);
+
+            // Здесь можно дальше использовать токен для запросов VK API
+          }
+        } catch (e) {
+          // CORS ошибки могут появляться — просто игнорируем, ждем следующей проверки
+        }
+      }, 500);
+    };
+  </script>
+</body>
+</html>

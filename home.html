@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebCloud - Резервное копирование</title>
+    <link rel="stylesheet" type="text/css" href="semantic/semantic.min.css">
+    <link rel="stylesheet" type="text/css" href="css/styles.css">
+  </head>
+  <body>
+    <div class="ui container">
+      <header class="app-header">
+        <div class="header-content">
+          <div class="logo-section">
+            <i class="cloud icon"></i>
+            <h1 class="app-title">WebCloud</h1>
+          </div>
+          <div class="subtitle">Резервное копирование изображений VK → Яндекс.Диск</div>
+        </div>
+      </header>
+
+      <div class="main-content">
+        <div class="search-section">
+          <div class="search-container">
+            <div class="ui large action input search-block">
+              <div class="input-wrapper">
+                <i class="user icon input-icon"></i>
+                <input type="text" placeholder="Введите ID пользователя VK">
+              </div>
+              <div class="button-group">
+                <button class="ui button replace">
+                  <i class="refresh icon"></i>
+                  Заменить
+                </button>
+                <button class="ui button add">
+                  <i class="plus icon"></i>
+                  Добавить
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section">
+          <div class="images-panel">
+            <div class="panel-header">
+              <h3><i class="images icon"></i>Изображения пользователя</h3>
+            </div>
+            <div class="images-list">
+              <div class="ui grid">
+                <div class="row images-grid">
+                </div>
+              </div>
+            </div>
+            <div class="control-panel">
+              <button class="ui disabled button select-all">
+                <i class="check square icon"></i>
+                Выбрать всё
+              </button>
+              <button class="ui button show-uploaded-files">
+                <i class="folder open icon"></i>
+                Загруженные файлы
+              </button>
+              <button class="ui primary disabled button send">
+                <i class="cloud upload icon"></i>
+                Отправить на диск
+              </button>
+            </div>
+          </div>
+
+          <div class="preview-panel">
+            <div class="preview-container">
+              <div class="preview-placeholder">
+                <i class="image icon"></i>
+                <p>Выберите изображение для предпросмотра</p>
+              </div>
+              <img class="ui fluid image preview-image" style="display: none;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно загрузки файлов -->
+    <div class="ui modal file-uploader-modal">
+      <div class="modal-header">
+        <i class="cloud upload icon"></i>
+        <span>Загрузка файлов</span>
+        <i class="close icon"></i>
+      </div>
+      <div class="scrolling content modal-content">
+      </div>
+      <div class="actions modal-actions">
+        <div class="ui button close">
+          <i class="times icon"></i>
+          Закрыть
+        </div>
+        <div class="ui primary button send-all">
+          <i class="cloud upload icon"></i>
+          Отправить все файлы
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно просмотра загруженных файлов -->
+    <div class="ui modal uploaded-previewer-modal">
+      <div class="modal-header">
+        <i class="folder open icon"></i>
+        <span>Просмотр загруженных файлов</span>
+        <i class="close icon"></i>
+      </div>
+      <div class="scrolling content modal-content">
+        <div class="loading-state">
+          <i class="loading spinner icon"></i>
+          <p>Загрузка файлов...</p>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://code.jquery.com/jquery-3.1.1.min.js"
+      integrity="sha256-hVVnYaiADRTO2PzUGmuLJr8BLUSjGIZsDYGmIJLv2b8="
+      crossorigin="anonymous"></script>
+    <script src="semantic/semantic.min.js"></script>
+    <script src="js/api/createRequest.js"></script>
+    <script src="js/api/VK.js"></script>
+    <script src="js/api/Yandex.js"></script>
+    <script src="js/ui/SearchBlock.js"></script>
+    <script src="js/ui/ImageViewer.js"></script>
+    <script src="js/ui/Modals/BaseModal.js"></script>
+    <script src="js/ui/Modals/FileUploaderModal.js"></script>
+    <script src="js/ui/Modals/PreviewModal.js"></script>
+    <script src="js/App.js"></script>
+
+    <script>
+      App.init();
+    </script>
+  </body>
+</html>
