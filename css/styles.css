@@ -154,14 +154,14 @@ body {
   border-radius: 0 10px 10px 0 !important;
 }
 
-/* ===== СЕКЦИЯ КОНТЕНТА ===== */
+/* ===== ВЕРСТКА КОНТЕНТА ===== */
 .content-section {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 30px;
 }
 
-/* ===== ПАНЕЛЬ ИЗОБРАЖЕНИЙ ===== */
+/* ===== ПАНЕЛЬ ИЗОБРАЖЕНИЙ (ОБНОВЛЕННАЯ СЕТКА) ===== */
 .images-panel {
   background: #1e1e1e;
   border-radius: 12px;
@@ -190,11 +190,13 @@ body {
   color: #4a9eff;
 }
 
+/* ===== ПАНЕЛЬ С СПИСКОМ / СКРОЛЛ ===== */
 .images-list {
   padding: 25px;
   min-height: 400px;
   max-height: 600px;
   overflow-y: auto;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%);
 }
 
 .images-list::-webkit-scrollbar {
@@ -215,48 +217,83 @@ body {
   background: #3a8fef;
 }
 
-/* ===== СЕТКА ИЗОБРАЖЕНИЙ ===== */
+/* ===== СЕТКА ФОТО (КВАДРАТЫ, АДАПТИВ) ===== */
+.images-grid {
+  display: grid;
+  /* Авто-подбор: минимальная карточка 220px, максимум — 1fr */
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  width: 100%;
+  align-items: start;
+  /* небольшой паддинг чтобы карточки не прилипали к краю */
+  padding-bottom: 6px;
+}
+
+/* Единая карточка — растягивается по колонке и гарантированно квадратная */
 .images-grid .ui.card {
   background: #2a2a2a !important;
   border: 1px solid #404040 !important;
   border-radius: 10px !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2) !important;
-  transition: all 0.3s ease !important;
-  margin: 8px !important;
-  width: calc(25% - 16px) !important;
-}
-
-.images-grid .ui.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4) !important;
-  border-color: #4a9eff !important;
-}
-
-.images-grid .ui.card .image {
-  border-radius: 10px 10px 0 0 !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+  width: 100% !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
-.images-grid .ui.card .image img {
-  transition: transform 0.3s ease;
+/* Hover-эффект для карточки */
+.images-grid .ui.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55) !important;
+  border-color: #4a9eff !important;
 }
 
+/* Обёртка изображения — квадратный контейнер */
+.images-grid .ui.card .image {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* строго квадрат */
+  overflow: hidden;
+  background: #111;
+  display: block;
+  position: relative;
+}
+
+/* Само изображение — заполняет квадрат, аккуратно обрезается */
+.images-grid .ui.card .image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* заполнение с обрезкой, чтобы сохранить квадрат */
+  transition: transform 0.35s ease;
+  display: block;
+}
+
+/* Лёгкий зум при наведении */
 .images-grid .ui.card:hover .image img {
   transform: scale(1.05);
 }
 
+/* Контент под изображением (чекбоксы, подписи) */
 .images-grid .ui.card .content {
   background: #2a2a2a !important;
   border-top: 1px solid #404040 !important;
   padding: 12px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.95rem;
 }
 
+/* Центрирование чекбокса и текста */
 .images-grid .ui.card .ui.checkbox {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
 }
 
+/* Кастом чекбокс */
 .images-grid .ui.card .ui.checkbox input[type="checkbox"] {
   opacity: 0;
   position: absolute;
@@ -264,12 +301,14 @@ body {
 
 .images-grid .ui.card .ui.checkbox label {
   position: relative;
-  padding-left: 25px;
+  padding-left: 28px;
   color: #ffffff !important;
   cursor: pointer;
   font-weight: 500;
+  user-select: none;
 }
 
+/* Визуальная квадратика чекбокса */
 .images-grid .ui.card .ui.checkbox label:before {
   content: '';
   position: absolute;
@@ -279,11 +318,12 @@ body {
   width: 18px;
   height: 18px;
   border: 2px solid #666;
-  border-radius: 3px;
+  border-radius: 4px;
   background: #1e1e1e;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
+/* Когда чекнуто */
 .images-grid .ui.card .ui.checkbox input:checked + label:before {
   background: #4a9eff;
   border-color: #4a9eff;
@@ -483,9 +523,10 @@ body {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  
-  .images-grid .ui.card {
-    width: calc(33.33% - 16px) !important;
+
+  /* на 1200px и ниже — делаем карточки чуть крупнее */
+  .images-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 }
 
@@ -493,47 +534,48 @@ body {
   .ui.container {
     padding: 15px;
   }
-  
+
   .app-header {
     padding: 20px;
     margin-bottom: 20px;
   }
-  
+
   .app-title {
     font-size: 2.2rem;
   }
-  
+
   .logo-section {
     flex-direction: column;
     gap: 8px;
   }
-  
+
   .search-container .ui.large.action.input {
     flex-direction: column;
   }
-  
+
   .button-group {
     width: 100%;
   }
-  
+
   .button-group .ui.button {
     flex: 1;
     border-radius: 0 !important;
   }
-  
+
   .button-group .ui.button:last-child {
     border-radius: 0 0 10px 10px !important;
   }
-  
-  .images-grid .ui.card {
-    width: calc(50% - 16px) !important;
+
+  /* планшет — 2 карточки в ряд при необходимости */
+  .images-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
-  
+
   .control-panel {
     padding: 15px;
     flex-direction: column;
   }
-  
+
   .control-panel .ui.button {
     width: 100%;
     justify-content: center;
@@ -541,26 +583,29 @@ body {
 }
 
 @media (max-width: 480px) {
+  .images-grid {
+    grid-template-columns: 1fr; /* мобильный — одна карточка на строку */
+  }
+
   .images-grid .ui.card {
-    width: 100% !important;
     margin: 8px 0 !important;
   }
-  
+
   .modal-header {
     padding: 15px 20px !important;
     font-size: 1.1rem;
   }
-  
+
   .modal-content {
     padding: 20px !important;
   }
-  
+
   .modal-actions {
     padding: 15px 20px !important;
     flex-direction: column;
     gap: 10px;
   }
-  
+
   .modal-actions .ui.button {
     width: 100%;
     justify-content: center;
@@ -579,8 +624,9 @@ body {
   }
 }
 
+/* Добавим появление для карточек */
 .images-grid .ui.card {
-  animation: fadeIn 0.5s ease forwards;
+  animation: fadeIn 0.45s ease forwards;
 }
 
 /* ===== КАСТОМИЗАЦИЯ SEMANTIC UI ===== */
@@ -602,3 +648,39 @@ body {
 .ui.grid > .row > .column {
   padding: 0 !important;
 }
+
+/* ===== УТИЛИТЫ (для центровки и мелких исправлений) ===== */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-muted {
+  color: #999;
+  font-size: 0.95rem;
+}
+
+/* ===== ПОЗИЦИОНИРОВАНИЕ МАЛЕНЬКИХ ЭЛЕМЕНТОВ В КАРТОЧКЕ ===== */
+.card-badge {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  background: rgba(0,0,0,0.45);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+/* ===== ПРИМЕЧАНИЯ ДЛЯ РАЗРАБОТЧИКА =====
+   - Сетка .images-grid использует auto-fit/minmax, поэтому
+     количество колонок подстраивается автоматически.
+   - aspect-ratio: 1/1 делает блоки строго квадратными.
+   - object-fit: cover обрезает изображение, чтобы заполнить квадрат.
+   - Если нужно "без обрезки", замените object-fit: cover на contain,
+     но тогда будут отступы внутри квадрата.
+   - Для поддержки старых браузеров можно добавить полифилл для aspect-ratio
+     или использовать padding-top трюк.
+*/

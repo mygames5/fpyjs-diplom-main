@@ -1,37 +1,106 @@
 /**
- * Класс SearchBlock
- * Используется для взаимодействием со строкой ввода и поиска изображений
- * */
+ * Класс SearchBlock для управления блоком поиска изображений VK
+ */
 class SearchBlock {
-  constructor( element ) {
+  constructor(element) {
+    if (!element) {
+      throw new Error('Элемент не найден');
+    }
+    
     this.element = element;
+    this.inputElement = this.element.querySelector('input');
+    this.replaceButton = this.element.querySelector('.button.replace');
+    this.addButton = this.element.querySelector('.button.add');
+    
     this.registerEvents();
   }
 
   /**
-   * Выполняет подписку на кнопки "Заменить" и "Добавить"
-   * Клик по кнопкам выполняет запрос на получение изображений и отрисовывает их,
-   * только клик по кнопке "Заменить" перед отрисовкой очищает все отрисованные ранее изображения
+   * Регистрирует обработчики событий
    */
   registerEvents() {
-    this.element.querySelector('.add').addEventListener('click', () => {
-      if (this.element.querySelector('input').value) {
-        VK.get(this.element.querySelector('input').value, callback);
-      }
-    }); 
-    
-    this.element.querySelector('.replace').addEventListener('click', () => {
-      if (this.element.querySelector('input').value) {
-        App.imageViewer.clear();
-        VK.get(this.element.querySelector('input').value, callback);
-      }
-    }); 
-  }
-}
+    // Обработчик кнопки "Заменить"
+    this.replaceButton.addEventListener('click', () => {
+      this.onSearchClick('replace');
+    });
 
-function callback(result) {
-  VK.lastCallback = result;
-  let images = VK.processData(JSON.stringify(VK.lastCallback));
-  VK.lastCallback = () => {};
-  images !== false ? App.imageViewer.drawImages(images) : null;
+    // Обработчик кнопки "Добавить"
+    this.addButton.addEventListener('click', () => {
+      this.onSearchClick('add');
+    });
+
+    // Обработчик нажатия Enter в поле ввода
+    this.inputElement.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        this.onSearchClick('replace');
+      }
+    });
+  }
+
+  /**
+   * Обработчик клика по кнопке поиска
+   * @param {string} action - Действие: 'replace' или 'add'
+   */
+  onSearchClick(action) {
+    const userId = this.inputElement.value.trim();
+    
+    if (!userId) {
+      alert('Введите ID пользователя VK');
+      return;
+    }
+
+    // Показываем индикатор загрузки
+    this.setLoading(true);
+
+    // Запрашиваем фотографии у VK
+    VK.get(userId, (err, response) => {
+      this.setLoading(false);
+
+      if (err) {
+        alert('Ошибка при получении фотографий: ' + err.message);
+        return;
+      }
+
+      if (response.error) {
+        alert('Ошибка VK API: ' + response.error.error_msg);
+        return;
+      }
+
+      if (!response.response || !response.response.items) {
+        alert('Фотографии не найдены');
+        return;
+      }
+
+      // Вызываем событие для обновления списка изображений
+      this.triggerSearch(response.response.items, action);
+    });
+  }
+
+  /**
+   * Вызывает пользовательское событие поиска
+   * @param {Array} photos - Массив фотографий
+   * @param {string} action - Действие: 'replace' или 'add'
+   */
+  triggerSearch(photos, action) {
+    const event = new CustomEvent('search', {
+      detail: { photos, action }
+    });
+    this.element.dispatchEvent(event);
+  }
+
+  /**
+   * Устанавливает состояние загрузки
+   * @param {boolean} isLoading - Флаг загрузки
+   */
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.replaceButton.classList.add('loading', 'disabled');
+      this.addButton.classList.add('loading', 'disabled');
+      this.inputElement.disabled = true;
+    } else {
+      this.replaceButton.classList.remove('loading', 'disabled');
+      this.addButton.classList.remove('loading', 'disabled');
+      this.inputElement.disabled = false;
+    }
+  }
 }
